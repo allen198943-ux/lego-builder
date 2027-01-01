@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="乐高小工坊" />
+  <meta name="theme-color" content="#38bdf8" />
+  <title>乐高小工坊 · 3D积木搭建</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <script type="module" crossorigin src="./assets/index-D4a-AoSK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BSaOxiWa.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 3D Viewport -->
+    <div id="canvas-container"></div>
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-pill">
+        <span class="brand-icon">🧱</span>
+        <span class="brand-title">乐高小工坊</span>
+        <span class="brick-counter" id="brick-counter">0 块</span>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="top-actions">
+        <button class="icon-pill-btn" id="btn-blueprints" title="图纸挑战和模型">
+          <span>📘</span><span class="btn-label">图纸</span>
+        </button>
+        <button class="icon-pill-btn" id="btn-gallery" title="我的作品库">
+          <span>💾</span><span class="btn-label">作品</span>
+        </button>
+        <button class="icon-pill-btn" id="btn-scene" title="切换场景底板">
+          <span id="scene-icon">🌿</span><span class="btn-label">场景</span>
+        </button>
+        <button class="icon-pill-btn" id="btn-photo" title="给作品拍张照">
+          <span>📷</span><span class="btn-label">拍照</span>
+        </button>
+        <button class="icon-pill-btn" id="btn-sound" title="开关音效">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Guide Mode Banner (floating neatly below top bar so top bar never wraps on iPad) -->
+    <div class="guide-banner hidden" id="guide-banner">
+      <div class="guide-info">
+        <span class="guide-title" id="guide-title">🚀 太空火箭</span>
+        <div class="guide-progress-track">
+          <div class="guide-progress-fill" id="guide-progress-fill"></div>
+        </div>
+        <span class="guide-count" id="guide-count">0 / 0</span>
+      </div>
+      <div class="guide-actions">
+        <button class="pill-btn accent-btn" id="btn-guide-auto" title="自动选好下一个积木">
+          ✨ 帮我选积木
+        </button>
+        <button class="pill-btn ghost-btn" id="btn-guide-exit" title="退出图纸">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Left Floating Tool Rail (Modes & Edit) -->
+    <aside class="left-rail">
+      <div class="rail-group">
+        <button class="tool-btn active" data-mode="build" id="mode-build" title="拼搭积木">
+          <span class="tool-emoji">🧱</span>
+          <span class="tool-text">拼搭</span>
+        </button>
+        <button class="tool-btn" data-mode="delete" id="mode-delete" title="拆掉积木">
+          <span class="tool-emoji">🔨</span>
+          <span class="tool-text">拆掉</span>
+        </button>
+        <button class="tool-btn" data-mode="paint" id="mode-paint" title="给积木换颜色">
+          <span class="tool-emoji">🎨</span>
+          <span class="tool-text">涂色</span>
+        </button>
+      </div>
+
+      <div class="rail-divider"></div>
+
+      <div class="rail-group">
+        <button class="tool-btn action-rotate" id="btn-rotate" title="旋转积木方向">
+          <span class="tool-emoji">🔄</span>
+          <span class="tool-text" id="rotate-label">旋转 0°</span>
+        </button>
+        <button class="tool-btn" id="btn-undo" title="撤销上一步">
+          <span class="tool-emoji">↩️</span>
+          <span class="tool-text">撤销</span>
+        </button>
+        <button class="tool-btn" id="btn-redo" title="恢复下一步">
+          <span class="tool-emoji">↪️</span>
+          <span class="tool-text">重做</span>
+        </button>
+        <button class="tool-btn danger-btn" id="btn-clear" title="清空底板">
+          <span class="tool-emoji">🗑️</span>
+          <span class="tool-text">清空</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Floating Camera Controls -->
+    <aside class="right-rail">
+      <button class="cam-btn" id="btn-cam-left" title="向左转动视角">⟲</button>
+      <button class="cam-btn" id="btn-cam-right" title="向右转动视角">⟳</button>
+      <button class="cam-btn" id="btn-cam-in" title="拉近视角">＋</button>
+      <button class="cam-btn" id="btn-cam-out" title="拉远视角">－</button>
+      <button class="cam-btn" id="btn-cam-reset" title="回到默认视角">🏠</button>
+    </aside>
+
+    <!-- Toast / Friendly Feedback -->
+    <div class="toast hidden" id="toast"></div>
+
+    <!-- Bottom Dock: Color Palette + Brick Picker -->
+    <footer class="bottom-dock">
+      <!-- Color Palette Row -->
+      <div class="color-bar" id="color-bar" aria-label="选择积木颜色"></div>
+
+      <!-- Brick Categories & Bricks Row -->
+      <div class="brick-dock-row">
+        <div class="cat-tabs" id="cat-tabs">
+          <button class="cat-tab active" data-cat="classic">基础砖</button>
+          <button class="cat-tab" data-cat="special">酷炫件</button>
+          <button class="cat-tab" data-cat="plate">平板斜坡</button>
+        </div>
+        <div class="brick-tray" id="brick-tray" aria-label="选择积木形状"></div>
+      </div>
+    </footer>
+
+    <!-- Blueprints Modal -->
+    <div class="modal-backdrop hidden" id="modal-blueprints">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>📘 图纸挑战 & 酷炫示范</h2>
+          <button class="close-btn" data-close="modal-blueprints">✕</button>
+        </div>
+        <p class="modal-subtitle">选一个你喜欢的模型！可以直接打开玩，也可以跟着半透明图纸一步步拼出来！</p>
+        <div class="blueprint-grid" id="blueprint-grid"></div>
+      </div>
+    </div>
+
+    <!-- Gallery / Save Modal -->
+    <div class="modal-backdrop hidden" id="modal-gallery">
+      <div class="modal-card modal-wide">
+        <div class="modal-header">
+          <h2>💾 我的乐高作品库</h2>
+          <button class="close-btn" data-close="modal-gallery">✕</button>
+        </div>
+        <div class="save-current-box">
+          <input type="text" id="save-name-input" placeholder="给现在的作品起个名字，比如：超级城堡" maxlength="20" />
+          <button class="primary-btn" id="btn-save-now">💾 保存当前作品</button>
+        </div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+      </div>
+    </div>
+
+    <!-- Clear Confirm Modal -->
+    <div class="modal-backdrop hidden" id="modal-clear">
+      <div class="modal-card modal-small">
+        <div class="modal-header">
+          <h2>🧹 要清空底板吗？</h2>
+          <button class="close-btn" data-close="modal-clear">✕</button>
+        </div>
+        <p class="modal-subtitle">清空后所有积木都会收起来（也可以点“撤销”找回来哦！）</p>
+        <div class="modal-footer-btns">
+          <button class="secondary-btn" data-close="modal-clear">先不清空</button>
+          <button class="danger-solid-btn" id="btn-confirm-clear">确定清空</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Celebration Modal -->
+    <div class="modal-backdrop hidden" id="modal-win">
+      <div class="modal-card modal-small win-card">
+        <div class="win-trophy">🏆</div>
+        <h2>太棒啦！拼搭完成！</h2>
+        <p class="modal-subtitle" id="win-message">你成功完成了太空火箭！你真是个小小乐高大师！</p>
+        <div class="modal-footer-btns">
+          <button class="secondary-btn" id="btn-win-keep">继续改造它</button>
+          <button class="primary-btn" id="btn-win-next">挑战下一个图纸</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome Hint Pill (auto-dismisses after interaction) -->
+    <div class="touch-hint" id="touch-hint">
+      👆 点一下放积木 · 单指拖动转视角 · 双指捏合放大缩小
+    </div>
+  </div>
+
+</body>
+</html>

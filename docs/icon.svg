@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <linearGradient id="brickTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff5a5f"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="brickFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e11d48"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- Shadow -->
+  <ellipse cx="128" cy="196" rx="78" ry="20" fill="rgba(0,0,0,0.22)"/>
+  <!-- Brick Front -->
+  <rect x="48" y="106" width="160" height="82" rx="14" fill="url(#brickFront)"/>
+  <!-- Brick Top -->
+  <rect x="48" y="88" width="160" height="44" rx="14" fill="url(#brickTop)"/>
+  <!-- Studs -->
+  <g>
+    <rect x="68" y="64" width="42" height="28" rx="10" fill="#e11d48"/>
+    <ellipse cx="89" cy="68" rx="21" ry="10" fill="#ff7b7f"/>
+    <rect x="146" y="64" width="42" height="28" rx="10" fill="#e11d48"/>
+    <ellipse cx="167" cy="68" rx="21" ry="10" fill="#ff7b7f"/>
+  </g>
+  <!-- Cute Smile -->
+  <circle cx="102" cy="150" r="9" fill="#ffffff"/>
+  <circle cx="104" cy="150" r="5" fill="#1e293b"/>
+  <circle cx="154" cy="150" r="9" fill="#ffffff"/>
+  <circle cx="156" cy="150" r="5" fill="#1e293b"/>
+  <path d="M112 164 Q128 178 144 164" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+</svg>
